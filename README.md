@@ -30,7 +30,7 @@ python3 -m venv .venv
 
 ### Windows
 
-Install Python 3.10+ from [python.org](https://www.python.org/downloads/windows/) and enable **Add Python to PATH** during setup. Install FFmpeg, for example in PowerShell:
+Install Python 3.10+ from [python.org](https://www.python.org/downloads/windows/) and enable **Add Python to PATH** during setup. Install FFmpeg, for example in PowerShell. A detailed Russian guide is available in [docs/WINDOWS_RU.md](docs/WINDOWS_RU.md):
 
 ```powershell
 winget install Gyan.FFmpeg.Shared

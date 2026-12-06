@@ -1,0 +1,36 @@
+{
+  "first_open_ms": {
+    "files": 0.1,
+    "effects": 179.9,
+    "metadata": 195.6,
+    "export": 194.4,
+    "checks": 96.8,
+    "activity": 94.7
+  },
+  "repeat_open_ms": {
+    "files": 35.6,
+    "effects": 40.9,
+    "metadata": 35.2,
+    "export": 47.4,
+    "checks": 34.0,
+    "activity": 34.9
+  },
+  "resize_ms": {
+    "860x640": 106.9,
+    "1180x800": 168.6,
+    "1920x1080": 263.7
+  },
+  "method": "One local macOS run; complete Tk update included; no parallel tests.",
+  "startup_ms": 489.6,
+  "contrast": {
+    "text_primary/surface": 14.43,
+    "text_secondary/surface": 7.82,
+    "text_muted/surface": 4.87,
+    "on_accent/accent": 9.26,
+    "accent/bg_base": 9.45,
+    "input_border/input_bg": 4.01,
+    "input_border/surface": 3.68,
+    "check_border/surface": 3.89
+  },
+  "callback_errors": []
+}

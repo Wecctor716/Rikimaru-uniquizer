@@ -1,31 +1,25 @@
 # Rikimaru
 
-Настольная программа для уникализации и сжатия видео и фото: перекодирование с лёгкими
-изменениями картинки и звука, метаданные в структуре настоящего iPhone, пакетный режим и ZIP-архивы.
+Desktop video and photo uniquizer/compressor with iPhone-style metadata, batch processing, ZIP support, and a Russian/English interface.
 
-## Возможности
+## Features
 
-- **Метаданные как у iPhone.** Контейнер QuickTime, ключи `com.apple.quicktime.*` (устройство, объектив, GPS, iOS),
-  даты в UTC и местное время города. Без XMP и следов кодировщика.
-- **Сохранение длительностей.** Duration, Media Duration и Track Duration остаются как в исходнике.
-- **Визуальное сравнение.** Отпечаток видео (VideoHash) и контроль различий: слишком похожая копия
-  кодируется заново с усиленными правками.
-- **Цвет по времени**, **обработка аудио** (сдвиг высоты без изменения темпа, тембр), **шумовая текстура**,
-  **фото поверх видео**, коррекция цвета, масштаб, кадры в секунду, обрезка, шум, питч, GOP, ограничение битрейта.
-- **Пакетный режим** (много копий одного видео) и **ZIP** (видео и фото в одном архиве).
-- **Сжатие до заданного размера.** В разделе «Экспорт» можно указать лимит в МБ; программа
-  сама распределяет бюджет между аудио и видео и использует двухпроходное кодирование,
-  чтобы максимально сохранить качество в пределах лимита.
-- Настройки запоминаются между запусками, длительные задачи можно отменить.
-- Интерфейс доступен на русском и английском языках; язык переключается в боковой панели и сохраняется.
+- iPhone-style QuickTime metadata: device, lens, GPS, iOS version, UTC dates, and local capture time.
+- Preserves video, media, and track durations.
+- VideoHash comparison with optional retry logic for copies that are too similar to the source.
+- Time-varying color, audio processing, noise texture, photo overlays, color correction, scaling, FPS, trimming, pitch, GOP, and bitrate controls.
+- Single-video, batch-copy, and ZIP workflows.
+- Target-size compression with automatic bitrate allocation and two-pass encoding.
+- Cancelable background processing and persistent settings.
+- Switchable Russian and English UI; the selected language is saved between launches.
 
-## Установка
+## Installation
 
-Нужны Python 3.10+ и ffmpeg (вместе с ffprobe).
+Python 3.10+ and FFmpeg (including `ffprobe`) are required.
 
 ### macOS
 
-Установите Python 3.10 или новее и Homebrew, затем выполните в Terminal:
+Install Python 3.10+ and [Homebrew](https://brew.sh/), then run:
 
 ```bash
 brew install ffmpeg
@@ -36,13 +30,13 @@ python3 -m venv .venv
 
 ### Windows
 
-Установите Python 3.10 или новее с [python.org](https://www.python.org/downloads/windows/) и при установке включите **Add Python to PATH**. Затем установите FFmpeg, например через `winget` в PowerShell:
+Install Python 3.10+ from [python.org](https://www.python.org/downloads/windows/) and enable **Add Python to PATH** during setup. Install FFmpeg, for example in PowerShell:
 
 ```powershell
 winget install Gyan.FFmpeg.Shared
 ```
 
-Откройте новое окно PowerShell в папке проекта и выполните:
+Open a new PowerShell window in the project folder and run:
 
 ```powershell
 py -3 -m venv .venv
@@ -50,78 +44,56 @@ py -3 -m venv .venv
 .venv\Scripts\python.exe main.py
 ```
 
-Проверить установку FFmpeg можно командами `ffmpeg -version` и `ffprobe -version`. Если Windows не находит эти команды, перезапустите PowerShell или добавьте папку `bin` FFmpeg в системную переменную `PATH`.
+Verify FFmpeg with `ffmpeg -version` and `ffprobe -version`. If Windows cannot find these commands, restart PowerShell or add FFmpeg's `bin` folder to `PATH`.
 
-`exiftool` нужен только для прежнего режима метаданных (когда «Структура как у настоящего iPhone» выключена). На macOS: `brew install exiftool`; на Windows скачайте ExifTool и добавьте его папку в `PATH`.
+ExifTool is only required for the legacy metadata mode when **Use iPhone metadata structure** is disabled. Install it with `brew install exiftool` on macOS, or download it and add its folder to `PATH` on Windows.
 
-## Настольный интерфейс
+## Desktop interface
 
-![Окно Rikimaru](docs/ux/files.png)
+![Rikimaru desktop interface](docs/ux/files.png)
 
-На странице **Файлы** выберите режим: одно видео, несколько копий или ZIP-архив.
-Выберите источник и место сохранения, затем нажмите кнопку обработки внизу окна.
-Настройки изображения и звука, метаданные, экспорт и сравнение вынесены в отдельные
-разделы. После завершения кнопка **Результат** открывает папку с готовыми файлами.
+On the **Files** page, choose a single video, multiple copies, or a ZIP archive. Select the source and output location, configure the processing options, and click the action button at the bottom of the window.
 
-Для сжатия включите «Целевой размер, МБ» и укажите желаемый максимальный размер результата.
-Функция работает для одиночных видео, пакетного режима и видео внутри ZIP.
-Слишком маленький лимит для длительности ролика и выбранного битрейта звука будет отклонён.
+Target-size compression is available from **Export**. It works for single videos, batch mode, and videos inside ZIP archives. A limit that is too small for the clip duration and selected audio bitrate is rejected.
 
-- `⌘O` / `Ctrl+O` — выбрать источник.
-- `⌘Enter` / `Ctrl+Enter` — начать обработку.
-- `⌘L` / `Ctrl+L` — открыть журнал.
-- `Escape` — остановить текущее задание.
-- Tab, Enter и пробел — навигация и активация элементов.
+Keyboard shortcuts:
 
-Минимальный размер окна — 860×640. Обработка и чтение параметров файлов выполняются
-в фоне. Журнал хранит последние 2 000 строк; его можно скопировать.
-Во время задания настройки заблокированы, просмотр разделов остаётся доступным.
+- `⌘O` / `Ctrl+O` — choose a source.
+- `⌘Enter` / `Ctrl+Enter` — start processing.
+- `⌘L` / `Ctrl+L` — open the activity log.
+- `Escape` — stop the current job.
+- Tab, Enter, and Space — keyboard navigation and activation.
 
-Для окна нужен Python с поддержкой Tk. Проверка: `python -c "import tkinter"`.
-Ошибка `No module named '_tkinter'` означает, что Tk отсутствует в используемой
-сборке Python; установка одного `customtkinter` этого не исправляет.
+The minimum window size is 860×640. File probing and processing run in the background. The activity log keeps the latest 2,000 lines, and settings are disabled while a job is running.
 
-## Структура
+The GUI requires a Python build with Tk support. Check it with `python -c "import tkinter"`. If you see `No module named '_tkinter'`, install a Python distribution that includes Tk; installing `customtkinter` alone is not enough.
 
-```
-main.py                запуск окна
-core/
-  defaults.py          значения настроек по умолчанию (единый источник)
-  config.py            снимок настроек для потока, сохранение и загрузка
-  validation.py        проверка настроек до запуска
-  pipeline.py          одиночное видео, пакет, ZIP, контроль различий
-  processor.py         сборка команд ffmpeg
-  filters.py           видео- и аудиофильтры
-  realmeta.py          метаданные iPhone: ключи QuickTime, даты, бренд qt
-  metadata.py          завершающая правка файла (и прежний режим через exiftool)
-  vhash.py             визуальный отпечаток видео
-  photo.py             обработка фото
-  probe.py             чтение параметров файла через ffprobe
-  runner.py            запуск ffmpeg: прогресс, отмена, ошибки
-ui/                    окно (CustomTkinter), компоненты и лёгкая прокрутка
-utils/                 константы и вспомогательные функции
-tests/                 тесты
+## Project structure
+
+```text
+main.py                desktop application entry point
+core/                  processing pipeline and media logic
+ui/                    CustomTkinter window and components
+utils/                 constants and helpers
+tests/                 unit and GUI tests
 ```
 
-Логика не зависит от окна: `core.pipeline.Pipeline` принимает снимок настроек и функции `log` и `progress`.
+The processing layer does not depend on the window: `core.pipeline.Pipeline` accepts a settings snapshot plus logging and progress callbacks.
 
-## Тесты
+## Tests
 
 ```bash
 python -m unittest discover -s tests -t .
 ```
 
-Тесты с ffmpeg пропускаются, если ffmpeg не установлен.
-GUI-тесты запускаются в графической сессии отдельно:
+Tests that require FFmpeg are skipped when FFmpeg is unavailable. GUI tests can be run separately in a graphical session:
 
 ```bash
 RUN_GUI_TESTS=1 python -m unittest discover -s tests -t .
 ```
 
-Результаты проверки интерфейса и снимки: [docs/ux/README.md](docs/ux/README.md).
+See [docs/ux/README.md](docs/ux/README.md) for UI test results and reference screenshots.
 
-## Где хранятся настройки
+## Settings location
 
-`~/.config/video-unique-pro/settings.json` (Linux и macOS, либо `$XDG_CONFIG_HOME`),
-`%APPDATA%\video-unique-pro\settings.json` (Windows). Пути к файлам не сохраняются.
-Чтобы вернуть значения по умолчанию, удалите этот файл.
+`~/.config/video-unique-pro/settings.json` on Linux and macOS, or `%APPDATA%\video-unique-pro\settings.json` on Windows. File paths are not persisted. Delete this file to restore default settings.

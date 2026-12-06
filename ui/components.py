@@ -4,6 +4,13 @@ import tkinter as tk
 import customtkinter as ctk
 
 from utils.constants import COLORS as C
+from utils.i18n import translate
+
+
+def _text(parent, value):
+    root = parent.winfo_toplevel() if hasattr(parent, 'winfo_toplevel') else None
+    language = getattr(root, 'language', None)
+    return translate(value, language.get() if language is not None else 'Русский')
 
 
 def font(size=13, weight='normal', mono=False):
@@ -12,13 +19,13 @@ def font(size=13, weight='normal', mono=False):
 
 
 def label(parent, text, size=13, color=None, weight='normal', **kw):
-    return ctk.CTkLabel(parent, text=text, font=font(size, weight),
+    return ctk.CTkLabel(parent, text=_text(parent, text), font=font(size, weight),
                         text_color=color or C['text_primary'], anchor='w', **kw)
 
 
 class Hint(ctk.CTkLabel):
     def __init__(self, parent, text, size=12, weight='normal', color=None, **kw):
-        super().__init__(parent, text=text, font=font(size, weight), text_color=color or C['text_secondary'],
+        super().__init__(parent, text=_text(parent, text), font=font(size, weight), text_color=color or C['text_secondary'],
                          anchor='w', justify='left', wraplength=400, **kw)
         self._wrap = 400
         tk.Misc.bind(self, '<Configure>', self._resize, add='+')
@@ -52,7 +59,7 @@ class Button(ctk.CTkButton):
                     text_color=C['on_accent'] if primary else C['text_primary'],
                     text_color_disabled=C['text_muted'])
         opts.update(kw)
-        super().__init__(parent, text=text, command=command, **opts)
+        super().__init__(parent, text=_text(parent, text), command=command, **opts)
         keyboard_control(self, self.invoke)
 
     def set_enabled(self, on):
@@ -61,7 +68,7 @@ class Button(ctk.CTkButton):
 
 class Check(ctk.CTkCheckBox):
     def __init__(self, parent, text, variable, **kw):
-        super().__init__(parent, text=text, variable=variable, height=32, width=80,
+        super().__init__(parent, text=_text(parent, text), variable=variable, height=32, width=80,
                          checkbox_width=19, checkbox_height=19, corner_radius=4,
                          border_width=2, border_color=C['check_border'], fg_color=C['accent'],
                          hover_color=C['accent_hover'], checkmark_color=C['on_accent'],
@@ -97,7 +104,7 @@ class Switch(Button):
 
     def _sync(self, *_):
         on = bool(self.var.get())
-        self.configure(text='ВКЛ' if on else 'ВЫКЛ',
+        self.configure(text=_text(self, 'ВКЛ' if on else 'ВЫКЛ'),
                        fg_color=C['accent'] if on else C['sidebar'],
                        hover_color=C['accent_hover'] if on else C['btn_hover'],
                        border_color=C['accent'] if on else C['text_secondary'],
@@ -160,11 +167,15 @@ class MenuControl(Button):
                          width=width, anchor='w', fg_color=C['input_bg'])
         self.popup = tk.Menu(self, tearoff=False)
         for value in self.values:
-            self.popup.add_command(label=value, command=lambda v=value: self.var.set(v))
+            self.popup.add_command(label=_text(self, value), command=lambda v=value: self.var.set(v))
         self._trace = variable.trace_add('write', self._sync)
+        self._sync()
+
+    def _display(self, value):
+        return _text(self, str(value)) + '   ▾'
 
     def _sync(self, *_):
-        self.configure(text=str(self.var.get()) + '   ▾')
+        self.configure(text=self._display(self.var.get()))
 
     def _open_dropdown_menu(self):
         if self.cget('state') == 'disabled':

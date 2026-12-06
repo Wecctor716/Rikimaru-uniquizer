@@ -5,6 +5,7 @@
 """
 
 DEFAULTS = {
+    "language": "Русский",
     "source_mode": "Видео",  # подпись переключателя в шаге 1: «Видео» или «ZIP архив»
     "input_file": "",
     "output_file": "",

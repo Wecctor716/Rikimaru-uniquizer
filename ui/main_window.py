@@ -21,6 +21,7 @@ from core.runner import missing_tools, probe_duration
 from core.validation import validate
 from ui.components import Button, Check, Columns, Field, Hint, PathField, ScrollPage, Section, ToggleField, font, label, set_enabled_tree
 from utils.constants import COLORS as C, CITIES_GPS
+from utils.i18n import translate
 
 ctk.set_appearance_mode('light')
 POLL_MS = 80
@@ -45,6 +46,7 @@ class VideoUniqueApp(ctk.CTk):
         for name, default in DEFAULTS.items():
             setattr(self, name, ctk.BooleanVar(self, value=default) if isinstance(default, bool) else ctk.StringVar(self, value=default))
         load_settings(self)
+        self.language.trace_add('write', self._language_changed)
         self.pipeline = None
         self._busy = self._closing = False
         self._missing = []
@@ -88,6 +90,24 @@ class VideoUniqueApp(ctk.CTk):
         self._pump_job = self.after(POLL_MS, self._pump)
         self.after(100, self._check_tools)
 
+    def _t(self, text):
+        return translate(text, self.language.get())
+
+    def _language_changed(self, *_):
+        if self._busy:
+            return
+        self._rebuild_ui()
+
+    def _rebuild_ui(self):
+        for child in self.winfo_children():
+            child.destroy()
+        self._pages, self._nav = {}, {}
+        self._active_page = None
+        self.log = None
+        self._rendered_logs = -1
+        self.build_ui()
+        self._check_tools()
+
     def build_ui(self):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -114,9 +134,11 @@ class VideoUniqueApp(ctk.CTk):
             self._nav[key] = b
         foot = ctk.CTkFrame(self.sidebar, fg_color='transparent')
         foot.grid(row=4, column=0, sticky='ew', padx=24, pady=24)
+        self.language_field = Field(foot, 'Язык', self.language, values=['Русский', 'English'], width=140)
+        self.language_field.pack(fill='x', pady=(0, 14))
         self.engine_label = label(foot, 'Проверка ffmpeg…', 11, C['text_muted'])
         self.engine_label.pack(anchor='w')
-        Hint(foot, '⌘O  Открыть файл\n⌘↵  Начать обработку' if sys.platform == 'darwin' else 'Ctrl+O  Открыть файл\nCtrl+Enter  Обработать').pack(fill='x', pady=(14, 0))
+        Hint(foot, self._t('⌘O  Открыть файл\n⌘↵  Начать обработку' if sys.platform == 'darwin' else 'Ctrl+O  Открыть файл\nCtrl+Enter  Обработать')).pack(fill='x', pady=(14, 0))
 
         work = ctk.CTkFrame(self, fg_color='transparent', corner_radius=0)
         work.grid(row=0, column=1, sticky='nsew')
@@ -131,7 +153,7 @@ class VideoUniqueApp(ctk.CTk):
         self.page_title.pack(anchor='w')
         self.page_subtitle = Hint(heading, '')
         self.page_subtitle.pack(fill='x', pady=(5, 0))
-        self.engine_pill = ctk.CTkLabel(header, text='  ПРОВЕРКА СИСТЕМЫ  ', height=28,
+        self.engine_pill = ctk.CTkLabel(header, text='  ' + self._t('Проверка системы').upper() + '  ', height=28,
                                         corner_radius=14, fg_color=C['active_fill'],
                                         text_color=C['warning'], font=font(10, 'bold'))
         self.engine_pill.grid(row=1, column=0, sticky='w', pady=(12, 0))
@@ -181,8 +203,8 @@ class VideoUniqueApp(ctk.CTk):
                 set_enabled_tree(page.content, False)
         self._pages[key].grid(row=0, column=0, sticky='nsew')
         self._active_page = key
-        self.page_title.configure(text=PAGES[key][0])
-        self.page_subtitle.configure(text=PAGES[key][1])
+        self.page_title.configure(text=self._t(PAGES[key][0]))
+        self.page_subtitle.configure(text=self._t(PAGES[key][1]))
         for name, button in self._nav.items():
             button.configure(fg_color=C['active_fill'] if name == key else 'transparent',
                              text_color=C['accent'] if name == key else C['text_secondary'])
@@ -429,14 +451,14 @@ class VideoUniqueApp(ctk.CTk):
             self.after_cancel(self._probe_job)
             self._probe_job = None
         path = self.zip_file.get() if self._mode() == 'zip' else self.input_file.get()
-        self.source_name.configure(text=self._ellipsize(Path(path).name, 62) if path else ('Выберите ZIP-архив' if self._mode() == 'zip' else 'Выберите видео для обработки'))
-        self.source_path.configure(text=path or 'Файл не выбран')
-        self.source_info.configure(text=('Видео и фотографии в одном архиве' if self._mode() == 'zip' else 'MP4, MOV, MKV, AVI или WebM') if not path else 'Чтение параметров…')
+        self.source_name.configure(text=self._ellipsize(Path(path).name, 62) if path else self._t('Выберите ZIP-архив' if self._mode() == 'zip' else 'Выберите видео для обработки'))
+        self.source_path.configure(text=path or self._t('Файл не выбран'))
+        self.source_info.configure(text=self._t(('Видео и фотографии в одном архиве' if self._mode() == 'zip' else 'MP4, MOV, MKV, AVI или WebM') if not path else 'Чтение параметров…'))
         if path:
             zip_mode = self._mode() == 'zip'
             self._probe_job = self.after(180, lambda: self._start_probe(path, token, zip_mode))
         if not self._busy:
-            self.status_label.configure(text='Можно начинать' if path else 'Выберите исходный файл', text_color=C['text_primary'])
+            self.status_label.configure(text=self._t('Можно начинать' if path else 'Выберите исходный файл'), text_color=C['text_primary'])
 
     @staticmethod
     def _ellipsize(text, length):
@@ -450,18 +472,18 @@ class VideoUniqueApp(ctk.CTk):
                     return
                 try:
                     size = os.path.getsize(path) / (1024 * 1024)
-                    info = f'{size:.1f} МБ'
+                    info = f'{size:.1f}{self._t(" МБ")}'
                     if not zip_mode:
                         dims = probe_video(path)
                         duration = probe_duration(path)
                         if dims:
                             w, h, fps = dims
-                            info = f'{w} × {h}  ·  {fps:g} кадр/с  ·  {int(duration)//60}:{int(duration)%60:02d}  ·  {info}'
+                            info = f'{w} × {h}  ·  {fps:g} {self._t("кадр/с  ·  ")}{int(duration)//60}:{int(duration)%60:02d}  ·  {info}'
                         else:
-                            info += '  ·  Не удалось прочитать видеодорожку'
+                            info += '  ·  ' + self._t('Не удалось прочитать видеодорожку')
                     self._events.put(('probe', (token, info)))
                 except OSError:
-                    self._events.put(('probe', (token, 'Файл недоступен. Выберите другой источник.')))
+                    self._events.put(('probe', (token, self._t('Файл недоступен. Выберите другой источник.'))))
         threading.Thread(target=work, daemon=True).start()
 
     def _schedule_summary(self):
@@ -471,25 +493,25 @@ class VideoUniqueApp(ctk.CTk):
     def _update_summary(self):
         self._summary_job = None
         codec = 'H.265' if self.codec.get() == 'libx265' else 'H.264'
-        self.export_summary.configure(text=f'{codec}  ·  CRF {self.crf.get()}  ·  {self.preset.get()}  ·  Аудио {self.audio_bitrate.get()}')
+        self.export_summary.configure(text=f'{codec}  ·  CRF {self.crf.get()}  ·  {self.preset.get()}  ·  {self._t("Аудио")} {self.audio_bitrate.get()}')
         if not self._busy:
             mode = self._mode()
-            self.start_btn.configure(text={'single': 'Обработать видео', 'batch': 'Создать копии', 'zip': 'Обработать архив'}[mode])
+            self.start_btn.configure(text=self._t({'single': 'Обработать видео', 'batch': 'Создать копии', 'zip': 'Обработать архив'}[mode]))
 
     def _set_notice(self, text='', kind='error'):
-        self.notice.configure(text=text, text_color=C.get(kind, C['text_secondary']))
+        self.notice.configure(text=self._t(text), text_color=C.get(kind, C['text_secondary']))
         self.notice.grid() if text else self.notice.grid_remove()
 
     def _check_tools(self):
         self._missing = missing_tools()
-        self.engine_label.configure(text='ffmpeg не найден' if self._missing else 'ffmpeg готов',
+        self.engine_label.configure(text=self._t('ffmpeg не найден' if self._missing else 'ffmpeg готов'),
                                     text_color=C['error'] if self._missing else C['text_secondary'])
         self.engine_pill.configure(
-            text='  УСТАНОВИТЕ FFMPEG  ' if self._missing else '  СИСТЕМА ГОТОВА  ',
+            text='  ' + self._t('УСТАНОВИТЕ FFMPEG' if self._missing else 'СИСТЕМА ГОТОВА').upper() + '  ',
             fg_color=C['surface'] if self._missing else C['sidebar'],
             text_color=C['error'] if self._missing else C['success'])
         if self._missing:
-            self._set_notice('Не найдено: ' + ', '.join(self._missing) + '. Установите ffmpeg и перезапустите приложение.')
+            self._set_notice(self._t('Не найдено: ') + ', '.join(self._missing) + self._t('. Установите ffmpeg и перезапустите приложение.'))
             self.start_btn.configure(state='disabled')
 
     def choose_source(self):
@@ -498,7 +520,7 @@ class VideoUniqueApp(ctk.CTk):
     def choose_input(self):
         if self._busy:
             return
-        path = filedialog.askopenfilename(parent=self, title='Выберите видео', filetypes=[('Видео', '*.mp4 *.mov *.mkv *.avi *.webm'), ('Все файлы', '*.*')])
+        path = filedialog.askopenfilename(parent=self, title=self._t('Выберите видео'), filetypes=[(self._t('Видео'), '*.mp4 *.mov *.mkv *.avi *.webm'), (self._t('Все файлы'), '*.*')])
         if path:
             self.input_file.set(path)
             if not self.output_file.get() or self.output_file.get() == self._last_output_auto:
@@ -509,7 +531,7 @@ class VideoUniqueApp(ctk.CTk):
             self._set_notice()
 
     def choose_output(self):
-        path = filedialog.asksaveasfilename(parent=self, title='Сохранить видео', defaultextension='.mp4', filetypes=[('MP4', '*.mp4'), ('MOV', '*.mov')])
+        path = filedialog.asksaveasfilename(parent=self, title=self._t('Сохранить видео'), defaultextension='.mp4', filetypes=[('MP4', '*.mp4'), ('MOV', '*.mov')])
         if path:
             self.output_file.set(path)
 
@@ -519,18 +541,18 @@ class VideoUniqueApp(ctk.CTk):
             var.set(path)
 
     def choose_batch_folder(self):
-        self._choose_dir(self.batch_folder, 'Папка для копий')
+        self._choose_dir(self.batch_folder, self._t('Папка для копий'))
 
     def choose_overlay_folder(self):
-        self._choose_dir(self.overlay_folder, 'Папка с фотографиями')
+        self._choose_dir(self.overlay_folder, self._t('Папка с фотографиями'))
 
     def choose_zip_output(self):
-        self._choose_dir(self.zip_output_folder, 'Папка результата')
+        self._choose_dir(self.zip_output_folder, self._t('Папка результата'))
 
     def choose_zip(self):
         if self._busy:
             return
-        path = filedialog.askopenfilename(parent=self, title='Выберите ZIP-архив', filetypes=[('ZIP', '*.zip')])
+        path = filedialog.askopenfilename(parent=self, title=self._t('Выберите ZIP-архив'), filetypes=[('ZIP', '*.zip')])
         if path:
             self.zip_file.set(path)
             if not self.zip_output_folder.get():
@@ -557,6 +579,7 @@ class VideoUniqueApp(ctk.CTk):
             for line in str(message).splitlines():
                 clean = re.sub(r'^[^\wА-Яа-яЁё(\[]+', '', line).strip()
                 if clean:
+                    clean = self._t(clean)
                     self._history.append(f'{stamp}  {clean}')
                     self._log_count += 1
         if self._active_page == 'activity':
@@ -573,7 +596,7 @@ class VideoUniqueApp(ctk.CTk):
         delta = self._log_count - self._rendered_logs
         if self._rendered_logs <= 0 or delta >= len(self._history):
             self.log.delete('1.0', 'end')
-            self.log.insert('end', '\n'.join(self._history) if self._history else 'Здесь появятся события после запуска обработки.')
+            self.log.insert('end', '\n'.join(self._history) if self._history else self._t('Здесь появятся события после запуска обработки.'))
         elif delta:
             self.log.insert('end', '\n' + '\n'.join(list(self._history)[-delta:]))
             excess = int(self.log.index('end-1c').split('.')[0]) - 2000
@@ -646,7 +669,7 @@ class VideoUniqueApp(ctk.CTk):
                 self._set_notice('Папка результата не существует. Выберите другую папку.')
                 self.show_page('files')
                 return
-            if os.path.exists(out) and not messagebox.askyesno('Заменить файл?', f'Файл «{Path(out).name}» уже существует. Заменить его?', parent=self):
+            if os.path.exists(out) and not messagebox.askyesno(self._t('Заменить файл?'), self._t('Файл «') + f'{Path(out).name}' + self._t('» уже существует. Заменить его?'), parent=self):
                 return
             job, folder = lambda p: p.run_single(out), os.path.dirname(os.path.abspath(out))
         elif mode == 'batch':
@@ -662,7 +685,7 @@ class VideoUniqueApp(ctk.CTk):
                     self.show_page('files')
                     return
                 existing = any(os.path.exists(target) for target in targets)
-                if existing and not messagebox.askyesno('Заменить копии?', 'В папке уже есть копии с такими именами. Заменить совпадающие файлы?', parent=self):
+                if existing and not messagebox.askyesno(self._t('Заменить копии?'), self._t('В папке уже есть копии с такими именами. Заменить совпадающие файлы?'), parent=self):
                     return
                 job = lambda p: p.run_batch(folder, base, count)
         else:
@@ -670,7 +693,7 @@ class VideoUniqueApp(ctk.CTk):
             if not folder:
                 errors.append('Укажите папку результата для архива в разделе «Файлы».')
             if folder and os.path.isdir(folder) and self._folder_has_files(folder):
-                if not messagebox.askyesno('Папка не пуста', 'Совпадающие имена результатов могут быть заменены. Продолжить в этой папке?', parent=self):
+                if not messagebox.askyesno(self._t('Папка не пуста'), self._t('Совпадающие имена результатов могут быть заменены. Продолжить в этой папке?'), parent=self):
                     return
             job = lambda p: p.run_zip(path, folder)
         if errors:
@@ -684,9 +707,9 @@ class VideoUniqueApp(ctk.CTk):
         self._last_percent, self._speed = 0, ''
         self._result_folder = None
         self.progress.set(0)
-        self.status_label.configure(text='Обработка…', text_color=C['text_primary'])
+        self.status_label.configure(text=self._t('Обработка…'), text_color=C['text_primary'])
         self._set_busy_controls(True)
-        self.log_msg('Начато задание: ' + {'single': 'одно видео', 'batch': 'несколько копий', 'zip': 'ZIP-архив'}[mode])
+        self.log_msg(self._t('Начато задание: ') + self._t({'single': 'одно видео', 'batch': 'несколько копий', 'zip': 'ZIP-архив'}[mode]))
         pipeline = Pipeline(snap, log=lambda t: self._emit('log', t), progress=lambda f, s='': self._emit('progress', (f, s)))
         self.pipeline = pipeline
         def worker():
@@ -708,6 +731,8 @@ class VideoUniqueApp(ctk.CTk):
     def _set_busy_controls(self, busy):
         self.start_btn.configure(state='disabled' if busy or self._missing else 'normal')
         self.cancel_btn.configure(state='normal' if busy else 'disabled')
+        if hasattr(self, 'language_field'):
+            self.language_field.set_enabled(not busy)
         if not busy and self._result_folder:
             self.cancel_btn.grid_remove()
             self.result_btn.grid()
@@ -759,8 +784,9 @@ class VideoUniqueApp(ctk.CTk):
                 self._set_notice(f'Обработано {done} из {total}. Откройте «Журнал», чтобы узнать причину.', kind)
             if done:
                 self._result_folder = self._run_folder
+        title = self._t(title)
         self.status_label.configure(text=title, text_color=C[kind])
-        self.progress_detail.configure(text=f'Время: {elapsed//60}:{elapsed%60:02d}')
+        self.progress_detail.configure(text=f'{self._t("Время: ")}{elapsed//60}:{elapsed%60:02d}')
         self._set_busy_controls(False)
         self._update_summary()
         self.log_msg(title)
@@ -769,12 +795,12 @@ class VideoUniqueApp(ctk.CTk):
         if self.pipeline is not None:
             self.pipeline.cancel()
             self.cancel_btn.configure(state='disabled')
-            self.status_label.configure(text='Остановка…', text_color=C['warning'])
+            self.status_label.configure(text=self._t('Остановка…'), text_color=C['warning'])
 
     def copy_log(self):
         self.clipboard_clear()
         self.clipboard_append('\n'.join(self._history))
-        self._set_notice('Журнал скопирован.', 'success')
+        self._set_notice(self._t('Журнал скопирован.'), 'success')
 
     def open_result(self):
         if not self._result_folder:
@@ -790,7 +816,7 @@ class VideoUniqueApp(ctk.CTk):
             self._set_notice('Не удалось открыть папку: ' + str(exc))
 
     def on_close(self):
-        if self._busy and not messagebox.askyesno('Остановить обработку?', 'Задание ещё выполняется. Остановить его и закрыть Rikimaru?', parent=self):
+        if self._busy and not messagebox.askyesno(self._t('Остановить обработку?'), self._t('Задание ещё выполняется. Остановить его и закрыть Rikimaru?'), parent=self):
             return
         if self.pipeline is not None:
             self.pipeline.cancel()

@@ -1,4 +1,7 @@
-<img src="Rikimaru-logo-light.png" alt="Светлый логотип Rikimaru с синей диагональю" width="420">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Rikimaru-logo-light.png">
+  <img src="Rikimaru-logo-black-blue.png" alt="Логотип Rikimaru с синей диагональю" width="420">
+</picture>
 
 # Rikimaru
 

@@ -1,6 +1,8 @@
-<img src="Rikimaru-logo-black-blue.png" alt="Rikimaru logo" width="420">
+<img src="Rikimaru-logo-light.png" alt="Light Rikimaru logo with a blue diagonal" width="420">
 
 # Rikimaru
+
+[Русская версия](README.ru.md)
 
 Desktop video processing and compression with batch and ZIP workflows, iPhone-style metadata, and built-in difference checks. Rikimaru brings the source, effects, metadata, export settings, and results into one window.
 

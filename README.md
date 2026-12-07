@@ -1,17 +1,35 @@
+<img src="Rikimaru-logo-black-blue.png" alt="Rikimaru logo" width="420">
+
 # Rikimaru
 
-Desktop video and photo uniquizer/compressor with iPhone-style metadata, batch processing, ZIP support, and a Russian/English interface.
+Desktop video processing and compression with batch and ZIP workflows, iPhone-style metadata, and built-in difference checks. Rikimaru brings the source, effects, metadata, export settings, and results into one window.
 
-## Features
+## What Rikimaru does
 
-- iPhone-style QuickTime metadata: device, lens, GPS, iOS version, UTC dates, and local capture time.
-- Preserves video, media, and track durations.
-- VideoHash comparison with optional retry logic for copies that are too similar to the source.
-- Time-varying color, audio processing, noise texture, photo overlays, color correction, scaling, FPS, trimming, pitch, GOP, and bitrate controls.
-- Single-video, batch-copy, and ZIP workflows.
-- Target-size compression with automatic bitrate allocation and two-pass encoding.
-- Cancelable background processing and persistent settings.
-- Switchable Russian and English UI; the selected language is saved between launches.
+- **Process one video or many:** single-video, batch-copy, and ZIP workflows in the same desktop interface.
+- **Control output size:** set a target size with automatic bitrate allocation and two-pass encoding.
+- **Write detailed capture metadata:** iPhone-style QuickTime device, lens, GPS, iOS, UTC, and local-time fields while preserving video, media, and track durations.
+- **Check the result:** VideoHash comparison can retry copies that are too similar to the source.
+- **Tune picture and sound:** time-varying color, audio processing, noise, photo overlays, color correction, scaling, FPS, trimming, pitch, GOP, and bitrate controls.
+- **Stay in control:** cancel background jobs, keep settings between sessions, and switch between Russian and English.
+
+## Desktop interface
+
+![Rikimaru desktop interface with the black-and-blue logo](docs/ux/files-current.png)
+
+On the **Files** page, choose a single video, multiple copies, or a ZIP archive. Select the source and output location, configure the processing options, and click the action button at the bottom of the window.
+
+Target-size compression is available from **Export**. It works for single videos, batch mode, and videos inside ZIP archives. A limit that is too small for the clip duration and selected audio bitrate is rejected.
+
+Keyboard shortcuts:
+
+- `⌘O` / `Ctrl+O` — choose a source.
+- `⌘Enter` / `Ctrl+Enter` — start processing.
+- `⌘L` / `Ctrl+L` — open the activity log.
+- `Escape` — stop the current job.
+- Tab, Enter, and Space — keyboard navigation and activation.
+
+The minimum window size is 860×640. File probing and processing run in the background. The activity log keeps the latest 2,000 lines, and settings are disabled while a job is running.
 
 ## Installation
 
@@ -47,24 +65,6 @@ py -3 -m venv .venv
 Verify FFmpeg with `ffmpeg -version` and `ffprobe -version`. If Windows cannot find these commands, restart PowerShell or add FFmpeg's `bin` folder to `PATH`.
 
 ExifTool is only required for the legacy metadata mode when **Use iPhone metadata structure** is disabled. Install it with `brew install exiftool` on macOS, or download it and add its folder to `PATH` on Windows.
-
-## Desktop interface
-
-![Rikimaru desktop interface](docs/ux/files.png)
-
-On the **Files** page, choose a single video, multiple copies, or a ZIP archive. Select the source and output location, configure the processing options, and click the action button at the bottom of the window.
-
-Target-size compression is available from **Export**. It works for single videos, batch mode, and videos inside ZIP archives. A limit that is too small for the clip duration and selected audio bitrate is rejected.
-
-Keyboard shortcuts:
-
-- `⌘O` / `Ctrl+O` — choose a source.
-- `⌘Enter` / `Ctrl+Enter` — start processing.
-- `⌘L` / `Ctrl+L` — open the activity log.
-- `Escape` — stop the current job.
-- Tab, Enter, and Space — keyboard navigation and activation.
-
-The minimum window size is 860×640. File probing and processing run in the background. The activity log keeps the latest 2,000 lines, and settings are disabled while a job is running.
 
 The GUI requires a Python build with Tk support. Check it with `python -c "import tkinter"`. If you see `No module named '_tkinter'`, install a Python distribution that includes Tk; installing `customtkinter` alone is not enough.
 

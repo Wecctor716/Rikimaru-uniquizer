@@ -102,6 +102,8 @@ class DesktopWorkflow(unittest.TestCase):
             a.geometry(f'{width}x{height}')
             a.update()
             self.assertLessEqual(a.start_btn.winfo_rootx() + a.start_btn.winfo_width(), a.winfo_rootx() + a.winfo_width())
+            self.assertLessEqual(a.brand_label.winfo_rootx() + a.brand_label.winfo_width(), a.sidebar.winfo_rootx() + a.sidebar.winfo_width())
+            self.assertLessEqual(a._nav['activity'].winfo_rooty() + a._nav['activity'].winfo_height(), a.language_field.winfo_rooty())
         a._nav['files']._canvas.focus_force()
         a._nav['files']._canvas.event_generate('<Return>')
         a.update()

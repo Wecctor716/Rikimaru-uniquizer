@@ -11,6 +11,7 @@ import time
 import tkinter as tk
 
 import customtkinter as ctk
+from PIL import Image
 from tkinter import filedialog, messagebox
 
 from core.config import load_settings, save_settings, snapshot
@@ -34,6 +35,7 @@ PAGES = {
     'checks': ('Проверка различий', 'Сравнение кадров исходника и обработанных копий.'),
     'activity': ('Журнал', 'События текущего сеанса и подробности обработки.'),
 }
+LOGO_PATH = Path(__file__).resolve().parents[1] / 'Rikimaru-logo-black-blue.png'
 
 
 class VideoUniqueApp(ctk.CTk):
@@ -117,12 +119,13 @@ class VideoUniqueApp(ctk.CTk):
         self.sidebar.grid_columnconfigure(0, weight=1)
         self.sidebar.grid_rowconfigure(3, weight=1)
         brand = ctk.CTkFrame(self.sidebar, fg_color='transparent')
-        brand.grid(row=0, column=0, sticky='ew', padx=24, pady=(28, 34))
-        brand_name = ctk.CTkFrame(brand, fg_color='transparent')
-        brand_name.pack(fill='x')
-        ctk.CTkFrame(brand_name, width=7, height=7, corner_radius=4, fg_color=C['accent']).pack(side='left', pady=(8, 0), padx=(0, 9))
-        label(brand_name, 'rikimaru', 25, weight='bold').pack(side='left')
-        label(brand, 'ВИДЕОМАСТЕРСКАЯ', 10, C['text_secondary']).pack(anchor='w', pady=(4, 0), padx=(16, 0))
+        brand.grid(row=0, column=0, sticky='ew', padx=14, pady=(14, 16))
+        with Image.open(LOGO_PATH) as source:
+            logo = source.convert('RGBA')
+        self.brand_image = ctk.CTkImage(light_image=logo, size=(196, 65))
+        self.brand_label = ctk.CTkLabel(brand, image=self.brand_image, text='', width=196, height=65)
+        self.brand_label.pack(anchor='w')
+        label(brand, 'ВИДЕОМАСТЕРСКАЯ', 10, C['text_secondary']).pack(anchor='w', pady=(4, 0), padx=(12, 0))
         label(self.sidebar, 'РАБОЧАЯ ОБЛАСТЬ', 10, C['text_muted'], weight='bold').grid(row=1, column=0, sticky='w', padx=24, pady=(0, 11))
         nav = ctk.CTkFrame(self.sidebar, fg_color='transparent')
         nav.grid(row=2, column=0, sticky='ew', padx=14)
